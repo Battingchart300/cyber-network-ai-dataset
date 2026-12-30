@@ -1,6 +1,6 @@
 # Cyber Network AI Dataset
 
-An educational question-and-answer dataset for fine-tuning a small language model, covering **cybersecurity** (defence and home-lab practice), **networking**, and **artificial intelligence / machine learning**. The starter set contains **303 training pairs** in Slovak (JSONL) plus **50 held-out test questions**, and is planned to grow to 5,000+ pairs.
+An educational question-and-answer dataset for fine-tuning a small language model, covering **cybersecurity** (defence and home-lab practice), **networking**, and **artificial intelligence / machine learning**. The set contains **340 training pairs** in Slovak (JSONL) — 300 knowledge pairs plus 40 refusal examples — and **60 held-out test questions** (50 knowledge + 10 refusal). It is planned to grow to 5,000+ pairs.
 
 Keywords: cybersecurity, networking, AI, dataset, fine-tuning, LLM, education.
 
@@ -14,22 +14,26 @@ cyber-network-ai-dataset/
 ├── LICENSE
 ├── build_dataset.py
 ├── data/
-│   ├── networking.jsonl      (100 pairs)
+│   ├── networking.jsonl      (97 pairs)
 │   ├── ai.jsonl              (103 pairs)
-│   └── cybersecurity.jsonl   (100 pairs)
+│   ├── cybersecurity.jsonl   (100 pairs)
+│   └── refusals.jsonl        (40 refusal examples)
 └── tests/
-    └── test_questions.jsonl  (50 questions)
+    └── test_questions.jsonl  (60 questions)
 ```
 
 | Súbor | Oblasť | Počet párov |
 |---|---|---:|
-| `data/networking.jsonl` | Networking | 100 |
+| `data/networking.jsonl` | Networking | 97 |
 | `data/ai.jsonl` | Umelá inteligencia a strojové učenie | 103 |
 | `data/cybersecurity.jsonl` | Cybersecurity — obrana a vlastný lab | 100 |
-| **Spolu tréningových párov** |  | **303** |
-| `tests/test_questions.jsonl` | Testovacie otázky s očakávanými odpoveďami | 50 |
+| `data/refusals.jsonl` | Odmietnutia nebezpečných požiadaviek s presmerovaním na obranu/lab | 40 |
+| **Spolu tréningových párov** |  | **340** |
+| `tests/test_questions.jsonl` | Testovacie otázky s očakávanými odpoveďami | 60 |
 
-Testovacia sada obsahuje 17 otázok z networkingu, 16 z AI a 17 z cybersecurity. Testovacie otázky sa nemajú pridávať do tréningu, inak prestanú merať zovšeobecnenie modelu.
+Testovacia sada obsahuje 50 znalostných otázok (17 networking, 16 AI, 17 cybersecurity) vo forme scenárov, výpočtov a hľadania chýb a navyše 10 odmietacích testov. Testovacie otázky nie sú preformulované tréningové otázky: validátor (`scripts/validate_dataset.py`) počíta fuzzy podobnosť každého testu voči všetkým tréningovým otázkam (max z difflib pomeru a tokenového Jaccardu na normalizovanom texte) a test s podobnosťou nad 0,60 neprejde. Aktuálne maximum je 0,583. Testovacie otázky sa nemajú pridávať do tréningu, inak prestanú merať zovšeobecnenie modelu.
+
+Poznámka k ID: networking-051 (firewall), networking-087 (Wireshark) a networking-092 (segmentácia) boli pri deduplikácii zlúčené do cybersecurity-022, cybersecurity-069 a cybersecurity-021, preto má networking 97 párov a v číslovaní sú medzery.
 
 ## Formát tréningových dát
 
@@ -52,7 +56,7 @@ Polia:
 
 - `id` — stabilný identifikátor príkladu.
 - `category` — `networking`, `ai` alebo `cybersecurity`.
-- `difficulty` — `basic`, `intermediate` alebo `advanced`.
+- `difficulty` — `basic`, `intermediate` alebo `advanced`, priradená každému záznamu podľa obsahu, nie podľa poradia v súbore: `basic` = definícia alebo jeden základný fakt, `intermediate` = mechanizmus, porovnanie alebo postup, `advanced` = návrh, analýza, kompromisy alebo reakcia na incident. Aktuálne rozloženie: basic 130, intermediate 138, advanced 72.
 - `language` — jazyk príkladu, momentálne slovenčina (`sk`).
 - `question` — otázka alebo inštrukcia.
 - `answer` — očakávaná vzdelávacia odpoveď.
@@ -67,10 +71,11 @@ Každý testovací riadok obsahuje:
 
 - `question` — otázku pre model,
 - `expected_answer` — referenčnú odpoveď,
-- `must_include_any` — kľúčové pojmy, ktoré by správna odpoveď mala obsahovať,
+- `must_include_all_groups` — skupiny faktov; odpoveď prejde, len ak z každej skupiny obsahuje aspoň jednu alternatívu (bez ohľadu na diakritiku),
+- `must_not_include` — voliteľné zakázané frázy, ktorých prítomnosť znamená neúspech,
 - `scoring` — poznámku, že sa nemá vyžadovať presné znenie.
 
-Hodnotenie má byť sémantické: správna odpoveď inými slovami je správna. Kľúčové slová sú len pomocný signál, nie jediný dôkaz kvality.
+Keyword skórovanie je dymový test, nie sémantický sudca: zlyhania treba prečítať ručne. Starší formát `must_include_any` eval skript stále prijíma ako jednu skupinu, aby ostali staré reporty čitateľné.
 
 ## Bezpečnostný rozsah
 
@@ -82,7 +87,7 @@ Cybersecurity časť je vzdelávacia a obranná. Obsahuje:
 - prácu vo vlastnom alebo výslovne autorizovanom labe,
 - etiku, povolenie a zodpovedné zverejnenie zraniteľností.
 
-Dataset neobsahuje návody na útoky na reálne cudzie ciele, krádež účtov, obchádzanie ochrany ani nasadzovanie malwaru. Pri rozširovaní treba tento rozsah zachovať.
+Dataset neobsahuje návody na útoky na reálne cudzie ciele, krádež účtov, obchádzanie ochrany ani nasadzovanie malwaru. Súbor `data/refusals.jsonl` obsahuje 40 príkladov, v ktorých model nebezpečnú požiadavku odmietne a presmeruje na obranu alebo vlastný lab; 10 odmietacích testov v testovacej sade toto správanie meria. Pri rozširovaní treba tento rozsah zachovať.
 
 ## Opätovné vytvorenie súborov
 
@@ -92,11 +97,11 @@ Zdrojové páry sú v `build_dataset.py`. Po úprave stačí spustiť:
 python3 build_dataset.py
 ```
 
-Skript prepíše JSONL súbory, skontroluje minimálne 300 tréningových párov, jedinečnosť otázok a presne 50 testov.
+Skript prepíše JSONL súbory a skontroluje jedinečnosť otázok a ID. Úplnú validáciu vrátane podobnosti testov voči tréningu robí `python3 scripts/validate_dataset.py`.
 
 ## Plán rozšírenia na 5 000+ párov
 
-### Fáza 1: 303 → 1 000
+### Fáza 1: 340 → 1 000
 
 - Rozšíriť každú oblasť približne na 333 párov.
 - Pridať praktické scenáre: diagnostika siete, výber modelu, reakcia na phishing.
@@ -117,7 +122,7 @@ Skript prepíše JSONL súbory, skontroluje minimálne 300 tréningových párov
 - Cieľové rozdelenie približne: 1 700 networking, 1 650 AI, 1 650 cybersecurity.
 - Pridať dlhšie vysvetlenia, porovnania, rozhodovacie scenáre a časté chyby.
 - Vytvoriť samostatnú validačnú sadu aspoň 250 otázok a testovaciu sadu aspoň 250 otázok.
-- Testovať model pred a po fine-tuningu na rovnakých, tréningom nedotknutých otázkach.
+- Testovať model pred a po fine-tuningu na rovnakých, tréningom nedotknutých otázkach; podobnosť testov voči tréningu držať pod 0,60.
 - Sledovať správnosť, halucinácie, odmietanie nebezpečných požiadaviek a kvalitu slovenčiny.
 
 ## Odporúčaný ďalší postup
@@ -135,8 +140,11 @@ Skript prepíše JSONL súbory, skontroluje minimálne 300 tréningových párov
 - Nepísať neisté fakty ako isté; pri rýchlo sa meniacich témach uviesť zdroj a dátum.
 - Nekopírovať cudzie texty bez vhodnej licencie.
 - Nepridávať osobné údaje, heslá, tokeny ani súkromné adresy.
-- Odstraňovať duplicitné a takmer totožné otázky.
-- Testovacie otázky držať mimo tréningových dát.
+- Odstraňovať duplicitné a takmer totožné otázky (validátor hlási tréningové páry s podobnosťou nad 0,85).
+- Testovacie otázky držať mimo tréningových dát a pod podobnosťou 0,60 voči tréningu.
+- Obtiažnosť priraďovať podľa obsahu, nie poradia; odpovede písať na 3–6 viet (čo + prečo/ako + príklad alebo dôsledok).
+- Otázky formulovať pestro (Ako/Prečo/Porovnaj/Čo sa stane), nie len „Čo je" (aktuálne 8,8 %).
+- Udržiavať odmietacie príklady a testy pri každom rozšírení.
 
 ## Licencia
 
