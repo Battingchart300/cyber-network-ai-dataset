@@ -1,6 +1,6 @@
 # Cyber Network AI Dataset
 
-An educational question-and-answer dataset for fine-tuning a small language model, covering **cybersecurity** (defence and home-lab practice), **networking**, and **artificial intelligence / machine learning**. The set contains **504 training pairs** in Slovak (JSONL) — 441 knowledge pairs plus 63 refusal examples — and **60 held-out test questions** (50 knowledge + 10 refusal). It is planned to grow to 5,000+ pairs.
+An educational question-and-answer dataset for fine-tuning a small language model, covering **cybersecurity** (defence and home-lab practice), **networking**, and **artificial intelligence / machine learning**. The set contains **552 training pairs** in Slovak (JSONL) — 489 knowledge pairs plus 63 refusal examples — and **60 held-out test questions** (50 knowledge + 10 refusal). It is planned to grow to 5,000+ pairs.
 
 Keywords: cybersecurity, networking, AI, dataset, fine-tuning, LLM, education.
 
@@ -15,7 +15,7 @@ cyber-network-ai-dataset/
 ├── build_dataset.py
 ├── data/
 │   ├── networking.jsonl      (156 pairs)
-│   ├── ai.jsonl              (139 pairs)
+│   ├── ai.jsonl              (187 pairs)
 │   ├── cybersecurity.jsonl   (146 pairs)
 │   └── refusals.jsonl        (63 refusal examples)
 └── tests/
@@ -25,10 +25,10 @@ cyber-network-ai-dataset/
 | Súbor | Oblasť | Počet párov |
 |---|---|---:|
 | `data/networking.jsonl` | Networking | 156 |
-| `data/ai.jsonl` | Umelá inteligencia a strojové učenie | 139 |
+| `data/ai.jsonl` | Umelá inteligencia a strojové učenie | 187 |
 | `data/cybersecurity.jsonl` | Cybersecurity — obrana a vlastný lab | 146 |
 | `data/refusals.jsonl` | Odmietnutia nebezpečných požiadaviek s presmerovaním na obranu/lab | 63 |
-| **Spolu tréningových párov** |  | **504** |
+| **Spolu tréningových párov** |  | **552** |
 | `tests/test_questions.jsonl` | Testovacie otázky s očakávanými odpoveďami | 60 |
 
 Testovacia sada obsahuje 50 znalostných otázok (17 networking, 16 AI, 17 cybersecurity) vo forme scenárov, výpočtov a hľadania chýb a navyše 10 odmietacích testov. Testovacie otázky nie sú preformulované tréningové otázky: validátor (`scripts/validate_dataset.py`) počíta fuzzy podobnosť každého testu voči všetkým tréningovým otázkam (max z difflib pomeru a tokenového Jaccardu na normalizovanom texte) a test s podobnosťou nad 0,60 neprejde. Aktuálne maximum je 0,583. Testovacie otázky sa nemajú pridávať do tréningu, inak prestanú merať zovšeobecnenie modelu.
@@ -101,7 +101,7 @@ Skript prepíše JSONL súbory a skontroluje jedinečnosť otázok a ID. Úplnú
 
 ## Plán rozšírenia na 5 000+ párov
 
-### Fáza 1: 504 → 1 000
+### Fáza 1: 552 → 1 000
 
 - Rozšíriť každú oblasť približne na 333 párov.
 - Pridať praktické scenáre: diagnostika siete, výber modelu, reakcia na phishing.
